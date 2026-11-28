@@ -43,6 +43,10 @@ def choose_image():
 
 def pair_with_folder(prompts):
     images = find_images()
+    if not images:
+        sys.exit(f"No images found in {IMAGE_DIR}")
+    if len(prompts) == 1:
+        return [(prompts[0], image) for image in images]
     if len(images) != len(prompts):
         sys.exit(f"Found {len(prompts)} prompts but {len(images)} images in {IMAGE_DIR}, the counts must match")
     return list(zip(prompts, images))
