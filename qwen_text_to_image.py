@@ -1,7 +1,7 @@
 import batch
 import utils
 
-default_res = 768
+default_res = 1024 #768
 width_input = input(f"Enter width ({default_res}): ").strip()
 WIDTH = int(width_input) if width_input else default_res
 height_input = input(f"Enter height ({WIDTH}): ").strip()

@@ -41,7 +41,21 @@ def choose_image():
         sys.exit(f"Image not found: {path}")
     return path
 
-def run_edit(prompt, image_path, width, height):
+def pair_with_folder(prompts):
+    images = find_images()
+    if len(images) != len(prompts):
+        sys.exit(f"Found {len(prompts)} prompts but {len(images)} images in {IMAGE_DIR}, the counts must match")
+    return list(zip(prompts, images))
+
+def build_items(prompts):
+    if batch.FROM_FILE:
+        return pair_with_folder(prompts)
+    return [(prompts[0], choose_image())]
+
+def run_edit(item):
+    prompt, image_path = item
+    width, height = target_size(image_path)
+    print(f"Image: {image_path.name}")
     seed = utils.choose_seed()
     output = utils.make_output(image_path.stem, seed)
     extra = [
@@ -54,12 +68,13 @@ def run_edit(prompt, image_path, width, height):
     return utils.run_sd(utils.build_command(extra, prompt), output)
 
 def main():
-    image_path = choose_image()
-    width, height = target_size(image_path)
     prompts = batch.choose_prompts("Edit prompt")
+    items = build_items(prompts)
+    for _, image_path in items:
+        target_size(image_path)
     utils.ensure_sd_cli()
     utils.fetch_models(vision=True)
-    batch.run_all(prompts, lambda prompt: run_edit(prompt, image_path, width, height))
+    batch.run_all(items, run_edit)
 
 if __name__ == "__main__":
     main()

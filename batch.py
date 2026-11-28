@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 INPUT_FILE = Path(__file__).resolve().parent / "input.txt"
+FROM_FILE = False
 
 def load_prompts():
     if not INPUT_FILE.is_file():
@@ -20,17 +21,21 @@ def load_prompts():
     return prompts
 
 def choose_prompts(label):
+    global FROM_FILE
     answer = input(f"{label} (use prompt file): ").strip()
     if answer:
+        FROM_FILE = False
         return [answer]
+    FROM_FILE = True
     return load_prompts()
 
-def run_all(prompts, job):
+def run_all(items, job):
     failed = []
-    for number, prompt in enumerate(prompts, 1):
-        print(f"\n=== Prompt {number} of {len(prompts)}: {prompt[:80]} ===")
-        if not job(prompt):
+    for number, item in enumerate(items, 1):
+        prompt = item[0] if isinstance(item, tuple) else item
+        print(f"\n=== Prompt {number} of {len(items)}: {prompt[:80]} ===")
+        if not job(item):
             failed.append(number)
     if failed:
         sys.exit(f"Prompts that failed: {', '.join(str(number) for number in failed)}")
-    print(f"\nAll {len(prompts)} prompts finished")
+    print(f"\nAll {len(items)} prompts finished")
