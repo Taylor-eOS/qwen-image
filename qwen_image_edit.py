@@ -1,4 +1,5 @@
 import sys
+import itertools
 from pathlib import Path
 import batch
 import utils
@@ -16,9 +17,19 @@ def target_size(image_path):
     utils.check_size(width, height)
     return width, height
 
+def natural_key(name):
+    key = []
+    for is_number, group in itertools.groupby(name, str.isdecimal):
+        text = "".join(group)
+        if is_number:
+            key.append((0, int(text), ""))
+        else:
+            key.append((1, 0, text.casefold().replace(".", "\x01")))
+    return key + [(2, 0, name)]
+
 def find_images():
-    found = [path for path in IMAGE_DIR.iterdir() if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS and "_seed" not in path.stem]
-    return sorted(found, key=lambda path: path.name.lower())
+    found = [path for path in IMAGE_DIR.iterdir() if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in IMAGE_EXTENSIONS and "_seed" not in path.stem]
+    return sorted(found, key=lambda path: natural_key(path.name))
 
 def choose_image():
     images = find_images()
