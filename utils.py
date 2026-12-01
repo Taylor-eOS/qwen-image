@@ -101,11 +101,12 @@ def fetch_models(vision):
     except (OSError, http.client.HTTPException) as error:
         sys.exit(f"Download interrupted: {error}. Run the script again to resume")
 
-def check_size(width, height):
+def check_size(width, height, factor=1.0):
+    limit = int(MAX_PIXELS * factor)
     if width <= 0 or height <= 0 or width % ALIGN or height % ALIGN:
         sys.exit(f"The size {width}x{height} is not allowed, both sides must be positive multiples of {ALIGN}")
-    if width * height > MAX_PIXELS:
-        sys.exit(f"The size {width}x{height} has more than {MAX_PIXELS} pixels, raise MAX_PIXELS in settings.py if you want this")
+    if width * height > limit:
+        sys.exit(f"The size {width}x{height} has more than {limit} pixels, raise MAX_PIXELS or EDIT_PIXEL_FACTOR in settings.py if you want this")
 
 def choose_seed():
     return SEED if SEED >= 0 else random.randrange(2 ** 31)

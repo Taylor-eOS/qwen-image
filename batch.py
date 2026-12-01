@@ -1,3 +1,4 @@
+import readline
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def load_prompts():
 
 def choose_prompts(label):
     global FROM_FILE
-    answer = input(f"{label} (use prompt file): ").strip()
+    answer = input(f"{label} (use prompt list): ").strip()
     if answer:
         FROM_FILE = False
         return [answer]

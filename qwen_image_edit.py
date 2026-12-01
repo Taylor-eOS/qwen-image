@@ -3,6 +3,7 @@ import itertools
 from pathlib import Path
 import batch
 import utils
+from settings import EDIT_PIXEL_FACTOR
 try:
     from PIL import Image
 except ImportError:
@@ -14,7 +15,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
 def target_size(image_path):
     with Image.open(image_path) as image:
         width, height = image.size
-    utils.check_size(width, height)
+    utils.check_size(width, height, EDIT_PIXEL_FACTOR)
     return width, height
 
 def natural_key(name):
@@ -38,7 +39,7 @@ def choose_image():
             print(f"{number}. {path.name}")
         answer = input("Image number or path (1): ")
     else:
-        answer = input("No images found in the script folder. Path to the image: ")
+        answer = input("No images found in folder. Path to the image: ")
     answer = answer.strip().strip("'\"")
     if images and not answer:
         return images[0]
