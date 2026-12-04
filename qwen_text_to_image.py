@@ -8,6 +8,7 @@ height_input = input(f"Enter height ({WIDTH}): ").strip()
 HEIGHT = int(height_input) if height_input else WIDTH
 
 def run_generation(prompt):
+    print(f"Prompt: {prompt[:80]}")
     seed = utils.choose_seed()
     output = utils.make_output("qwen", seed)
     extra = [

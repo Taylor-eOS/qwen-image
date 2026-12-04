@@ -139,9 +139,8 @@ def build_command(extra, prompt):
     return command + extra + ["-p", prompt]
 
 def log_result(command, output):
-    seed = command[command.index("--seed") + 1]
     prompt = " ".join(command[-1].split())
-    line = "\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), output.name, seed, prompt])
+    line = "\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), output.name, prompt])
     try:
         with open(LOG_FILE, "a", encoding="utf-8") as handle:
             handle.write(line + "\n")

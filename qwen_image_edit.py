@@ -29,7 +29,7 @@ def natural_key(name):
     return key + [(2, 0, name)]
 
 def find_images():
-    found = [path for path in IMAGE_DIR.iterdir() if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in IMAGE_EXTENSIONS and "_seed" not in path.stem]
+    found = [path for path in IMAGE_DIR.iterdir() if path.is_file() and not path.name.startswith(".") and path.suffix.lower() in IMAGE_EXTENSIONS]
     return sorted(found, key=lambda path: natural_key(path.name))
 
 def choose_image():
@@ -53,20 +53,13 @@ def choose_image():
         sys.exit(f"Image not found: {path}")
     return path
 
-def pair_with_folder(prompts):
+def build_items(prompt):
+    if not batch.FROM_FILE:
+        return [(prompt, choose_image())]
     images = find_images()
     if not images:
         sys.exit(f"No images found in {IMAGE_DIR}")
-    if len(prompts) == 1:
-        return [(prompts[0], image) for image in images]
-    if len(images) != len(prompts):
-        sys.exit(f"Found {len(prompts)} prompts but {len(images)} images in {IMAGE_DIR}, the counts must match")
-    return list(zip(prompts, images))
-
-def build_items(prompts):
-    if batch.FROM_FILE:
-        return pair_with_folder(prompts)
-    return [(prompts[0], choose_image())]
+    return [(prompt, image) for image in images]
 
 def run_edit(item):
     prompt, image_path = item
@@ -84,8 +77,8 @@ def run_edit(item):
     return utils.run_sd(utils.build_command(extra, prompt), output)
 
 def main():
-    prompts = batch.choose_prompts("Edit prompt")
-    items = build_items(prompts)
+    prompt = batch.choose_prompts("Edit prompt", first_only=True)[0]
+    items = build_items(prompt)
     for _, image_path in items:
         target_size(image_path)
     utils.ensure_sd_cli()
