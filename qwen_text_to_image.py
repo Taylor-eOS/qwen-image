@@ -2,7 +2,7 @@ import batch
 import utils
 from settings import DEFAULT_RESOLUTION
 
-default_res = settings.DEFAULT_RESOLUTION
+default_res = DEFAULT_RESOLUTION
 width_input = input(f"Image width ({default_res}): ").strip()
 WIDTH = int(width_input) if width_input else default_res
 height_input = input(f"Image height ({WIDTH}): ").strip()
