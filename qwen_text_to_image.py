@@ -1,10 +1,11 @@
 import batch
 import utils
+from settings import DEFAULT_RESOLUTION
 
-default_res = 1024 #768
-width_input = input(f"Enter width ({default_res}): ").strip()
+default_res = settings.DEFAULT_RESOLUTION
+width_input = input(f"Image width ({default_res}): ").strip()
 WIDTH = int(width_input) if width_input else default_res
-height_input = input(f"Enter height ({WIDTH}): ").strip()
+height_input = input(f"Image height ({WIDTH}): ").strip()
 HEIGHT = int(height_input) if height_input else WIDTH
 
 def run_generation(prompt):
@@ -17,7 +18,7 @@ def run_generation(prompt):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    return utils.run_sd(utils.build_command(extra, prompt), output)
+    return utils.run_sd(utils.build_command(extra, prompt), output, True)
 
 def main():
     utils.check_size(WIDTH, HEIGHT)

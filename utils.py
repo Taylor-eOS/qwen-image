@@ -147,12 +147,13 @@ def log_result(command, output):
     except OSError as error:
         print(f"Could not write {LOG_FILE}: {error}")
 
-def run_sd(command, output):
+def run_sd(command, output, create_log_entry):
     started = time.time()
     result = subprocess.run(command)
     if result.returncode != 0:
         print(f"sd-cli failed with exit code {result.returncode}. Code -9 means the system ran out of memory")
         return False
     print(f"Saved {output} in {(time.time() - started) / 60:.1f} minutes")
-    log_result(command, output)
+    if create_log_entry:
+        log_result(command, output)
     return True

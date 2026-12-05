@@ -3,14 +3,13 @@ import itertools
 from pathlib import Path
 import batch
 import utils
-from settings import EDIT_PIXEL_FACTOR
+from settings import EDIT_PIXEL_FACTOR, IMAGE_EXTENSIONS
 try:
     from PIL import Image
 except ImportError:
     sys.exit("Pillow is missing. Run: sudo apt install python3-pil")
 
 IMAGE_DIR = Path(__file__).resolve().parent
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 def target_size(image_path):
     with Image.open(image_path) as image:
@@ -74,7 +73,7 @@ def run_edit(item):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    return utils.run_sd(utils.build_command(extra, prompt), output)
+    return utils.run_sd(utils.build_command(extra, prompt), output, False)
 
 def main():
     prompt = batch.choose_prompts("Edit prompt", first_only=True)[0]
