@@ -1,13 +1,10 @@
 import sys
 import itertools
 from pathlib import Path
+from PIL import Image
 import batch
 import utils
-from settings import EDIT_PIXEL_FACTOR, IMAGE_EXTENSIONS
-try:
-    from PIL import Image
-except ImportError:
-    sys.exit("Pillow is missing. Run: sudo apt install python3-pil")
+from settings import EDIT_PIXEL_FACTOR, IMAGE_EXTENSIONS, EDIT_BASE_INSTRUCT
 
 IMAGE_DIR = Path(__file__).resolve().parent
 
@@ -52,8 +49,8 @@ def choose_image():
         sys.exit(f"Image not found: {path}")
     return path
 
-def build_items(prompt):
-    if not batch.FROM_FILE:
+def build_items(prompt, from_file):
+    if not from_file:
         return [(prompt, choose_image())]
     images = find_images()
     if not images:
@@ -73,11 +70,12 @@ def run_edit(item):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    return utils.run_sd(utils.build_command(extra, prompt), output, False)
+    full_prompt = f"{EDIT_BASE_INSTRUCT} {prompt}".strip()
+    return utils.run_sd(utils.build_command(extra, full_prompt), output, False)
 
 def main():
-    prompt = batch.choose_prompts("Edit prompt", first_only=True)[0]
-    items = build_items(prompt)
+    prompts, from_file = batch.choose_prompts("Edit prompt", first_only=True)
+    items = build_items(prompts[0], from_file)
     for _, image_path in items:
         target_size(image_path)
     utils.ensure_sd_cli()

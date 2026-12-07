@@ -5,7 +5,6 @@ from settings import INPUT_FILE, STOP_FILE
 
 INPUT_FILE = Path(__file__).resolve().parent / INPUT_FILE
 STOP_FILE = Path(__file__).resolve().parent / STOP_FILE
-FROM_FILE = False
 
 def load_prompts():
     if not INPUT_FILE.is_file():
@@ -24,15 +23,12 @@ def load_prompts():
     return prompts
 
 def choose_prompts(label, first_only=False):
-    global FROM_FILE
     hint = "use first list prompt" if first_only else "use prompt list"
     answer = input(f"{label} ({hint}): ").strip()
     if answer:
-        FROM_FILE = False
-        return [answer]
-    FROM_FILE = True
+        return [answer], False
     prompts = load_prompts()
-    return prompts[:1] if first_only else prompts
+    return (prompts[:1] if first_only else prompts), True
 
 def stop_requested():
     return STOP_FILE.is_file()

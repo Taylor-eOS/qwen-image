@@ -1,6 +1,6 @@
 import batch
 import utils
-from settings import DEFAULT_RESOLUTION
+from settings import DEFAULT_RESOLUTION, GEN_BASE_INSTRUCT
 
 default_res = DEFAULT_RESOLUTION
 width_input = input(f"Image width ({default_res}): ").strip()
@@ -18,11 +18,12 @@ def run_generation(prompt):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    return utils.run_sd(utils.build_command(extra, prompt), output, True)
+    full_prompt = f"{GEN_BASE_INSTRUCT} {prompt}".strip()
+    return utils.run_sd(utils.build_command(extra, full_prompt), output, True)
 
 def main():
     utils.check_size(WIDTH, HEIGHT)
-    prompts = batch.choose_prompts("Prompt")
+    prompts, _ = batch.choose_prompts("Prompt")
     utils.ensure_sd_cli()
     utils.fetch_models(vision=False)
     batch.run_all(prompts, run_generation)

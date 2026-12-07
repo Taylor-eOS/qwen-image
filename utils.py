@@ -12,26 +12,24 @@ from pathlib import Path
 from settings import SD_CPP_URL, HF_URL, DENOISER_REPO, DENOISER_SUFFIX, ENCODER_REPO, ENCODER_SUFFIX, MMPROJ_PREFIX, MMPROJ_SUFFIX, VAE_REPO, VAE_FILE, LORA_REPO, LORA_FILE, SRC_DIR, BUILD_DIR, MODELS_DIR, OUT_DIR, LOG_FILE, HEADERS, ALIGN, MAX_PIXELS, SEED, USE_UNCENSORED_LORA, VAE_TILING, VAE_TILE_SIZE, DIFFUSION_FA
 
 FILES = {}
-SD_CLI = None
 
 def find_sd_cli():
     return next((path for path in BUILD_DIR.rglob("sd-cli") if path.is_file()), None)
 
 def ensure_sd_cli():
-    global SD_CLI
-    SD_CLI = find_sd_cli()
-    if SD_CLI:
-        return
-    missing = [tool for tool in ("git", "cmake", "make", "c++") if shutil.which(tool) is None]
-    if missing:
-        sys.exit(f"Missing build tools: {', '.join(missing)}. Run: sudo apt install git cmake build-essential")
-    if not SRC_DIR.exists():
-        subprocess.run(["git", "clone", "--depth", "1", "--recurse-submodules", "--shallow-submodules", SD_CPP_URL, str(SRC_DIR)], check=True)
-    subprocess.run(["cmake", "-S", str(SRC_DIR), "-B", str(BUILD_DIR), "-DCMAKE_BUILD_TYPE=Release"], check=True)
-    subprocess.run(["cmake", "--build", str(BUILD_DIR), "--config", "Release", "-j", str(os.cpu_count() or 2)], check=True)
-    SD_CLI = find_sd_cli()
-    if not SD_CLI:
-        sys.exit("The build finished but sd-cli was not found")
+    sd_cli = find_sd_cli()
+    if not sd_cli:
+        missing = [tool for tool in ("git", "cmake", "make", "c++") if shutil.which(tool) is None]
+        if missing:
+            sys.exit(f"Missing build tools: {', '.join(missing)}. Run: sudo apt install git cmake build-essential")
+        if not SRC_DIR.exists():
+            subprocess.run(["git", "clone", "--depth", "1", "--recurse-submodules", "--shallow-submodules", SD_CPP_URL, str(SRC_DIR)], check=True)
+        subprocess.run(["cmake", "-S", str(SRC_DIR), "-B", str(BUILD_DIR), "-DCMAKE_BUILD_TYPE=Release"], check=True)
+        subprocess.run(["cmake", "--build", str(BUILD_DIR), "--config", "Release", "-j", str(os.cpu_count() or 2)], check=True)
+        sd_cli = find_sd_cli()
+        if not sd_cli:
+            sys.exit("The build finished but sd-cli was not found")
+    FILES["sd_cli"] = str(sd_cli)
 
 def list_repo_files(repo):
     request = urllib.request.Request(f"{HF_URL}/api/models/{repo}", headers=HEADERS)
@@ -117,7 +115,7 @@ def make_output(stem, seed):
 
 def build_command(extra, prompt):
     command = [
-        str(SD_CLI),
+        FILES["sd_cli"],
         "--diffusion-model", FILES["denoiser"],
         "--vae", FILES["vae"],
         "--llm", FILES["encoder"],
