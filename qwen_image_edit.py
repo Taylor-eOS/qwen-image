@@ -70,7 +70,7 @@ def run_edit(item):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    full_prompt = f"{EDIT_BASE_INSTRUCT} {prompt}".strip()
+    full_prompt = f"{prompt} {EDIT_BASE_INSTRUCT}".strip()
     return utils.run_sd(utils.build_command(extra, full_prompt), output, False)
 
 def main():

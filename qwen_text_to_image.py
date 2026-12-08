@@ -1,12 +1,11 @@
 import batch
 import utils
-from settings import DEFAULT_RESOLUTION, GEN_BASE_INSTRUCT
+from settings import DEFAULT_W, DEFAULT_H, GEN_BASE_INSTRUCT
 
-default_res = DEFAULT_RESOLUTION
-width_input = input(f"Image width ({default_res}): ").strip()
-WIDTH = int(width_input) if width_input else default_res
-height_input = input(f"Image height ({WIDTH}): ").strip()
-HEIGHT = int(height_input) if height_input else WIDTH
+w = input(f"Image width ({DEFAULT_W}): ").strip()
+WIDTH = int(w) if w else DEFAULT_W
+h = input(f"Image height ({DEFAULT_H}): ").strip()
+HEIGHT = int(h) if h else DEFAULT_H
 
 def run_generation(prompt):
     print(f"Prompt: {prompt[:80]}")
@@ -18,7 +17,7 @@ def run_generation(prompt):
         "--seed", str(seed),
         "-o", str(output),
     ]
-    full_prompt = f"{GEN_BASE_INSTRUCT} {prompt}".strip()
+    full_prompt = f"{prompt} {GEN_BASE_INSTRUCT}".strip()
     return utils.run_sd(utils.build_command(extra, full_prompt), output, True)
 
 def main():
