@@ -9,7 +9,7 @@ import http.client
 import urllib.error
 import urllib.request
 from pathlib import Path
-from settings import SD_CPP_URL, HF_URL, DENOISER_REPO, DENOISER_SUFFIX, ENCODER_REPO, ENCODER_SUFFIX, MMPROJ_PREFIX, MMPROJ_SUFFIX, VAE_REPO, VAE_FILE, LORA_REPO, LORA_FILE, SRC_DIR, BUILD_DIR, MODELS_DIR, OUT_DIR, LOG_FILE, HEADERS, ALIGN, MAX_PIXELS, SEED, USE_UNCENSORED_LORA, VAE_TILING, VAE_TILE_SIZE, DIFFUSION_FA
+from settings import SD_CPP_URL, HF_URL, DENOISER_REPO, DENOISER_SUFFIX, ENCODER_REPO, ENCODER_SUFFIX, MMPROJ_PREFIX, MMPROJ_SUFFIX, VAE_REPO, VAE_FILE, LORA_REPO, LORA_FILE, SRC_DIR, BUILD_DIR, MODELS_DIR, OUT_DIR, LOG_FILE_NAME, HEADERS, ALIGN, MAX_PIXELS, SEED, USE_UNCENSORED_LORA, VAE_TILING, VAE_TILE_SIZE, DIFFUSION_FA
 
 FILES = {}
 
@@ -140,10 +140,10 @@ def log_result(command, output):
     prompt = " ".join(command[-1].split())
     line = "\n".join([output.name, prompt])
     try:
-        with open(LOG_FILE, "a", encoding="utf-8") as handle:
+        with open(LOG_FILE_NAME, "a", encoding="utf-8") as handle:
             handle.write(line + "\n")
     except OSError as error:
-        print(f"Could not write {LOG_FILE}: {error}")
+        print(f"Could not write {LOG_FILE_NAME}: {error}")
 
 def run_sd(command, output, create_log_entry):
     started = time.time()
