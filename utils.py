@@ -5,8 +5,6 @@ import time
 import shutil
 import random
 import subprocess
-import http.client
-import urllib.error
 import urllib.request
 from pathlib import Path
 from settings import SD_CPP_URL, HF_URL, DENOISER_REPO, DENOISER_SUFFIX, ENCODER_REPO, ENCODER_SUFFIX, MMPROJ_PREFIX, MMPROJ_SUFFIX, VAE_REPO, VAE_FILE, LORA_REPO, LORA_FILE, SRC_DIR, BUILD_DIR, MODELS_DIR, OUT_DIR, LOG_FILE_NAME, HEADERS, ALIGN, MAX_PIXELS, SEED, USE_UNCENSORED_LORA, VAE_TILING, VAE_TILE_SIZE, DIFFUSION_FA
@@ -57,47 +55,20 @@ def download(repo, name):
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         return str(destination)
-    partial = destination.with_name(destination.name + ".part")
-    done = partial.stat().st_size if partial.exists() else 0
-    headers = dict(HEADERS)
-    if done:
-        headers["Range"] = f"bytes={done}-"
-    request = urllib.request.Request(f"{HF_URL}/{repo}/resolve/main/{name}", headers=headers)
-    try:
-        response = urllib.request.urlopen(request, timeout=60)
-    except urllib.error.HTTPError as error:
-        if error.code == 416 and done:
-            partial.rename(destination)
-            return str(destination)
-        raise
-    resumed = response.status == 206
-    written = done if resumed else 0
-    total = written + int(response.headers.get("Content-Length", 0))
-    with response, open(partial, "ab" if resumed else "wb") as handle:
-        while True:
-            chunk = response.read(1 << 20)
-            if not chunk:
-                break
-            handle.write(chunk)
-            written += len(chunk)
-            print(f"\r{destination.name}: {written / 1e9:.2f} of {total / 1e9:.2f} GB", end="", flush=True)
-    print()
-    if total and written != total:
-        sys.exit(f"{destination.name} is incomplete, run the script again to resume")
-    partial.rename(destination)
+    print(f"Downloading {destination.name}")
+    request = urllib.request.Request(f"{HF_URL}/{repo}/resolve/main/{name}", headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=60) as response, open(destination, "wb") as handle:
+        shutil.copyfileobj(response, handle, 1 << 20)
     return str(destination)
 
 def fetch_models(vision):
-    try:
-        FILES["denoiser"] = download(DENOISER_REPO, resolve_name(DENOISER_REPO, DENOISER_SUFFIX))
-        FILES["encoder"] = download(ENCODER_REPO, resolve_name(ENCODER_REPO, ENCODER_SUFFIX))
-        if vision:
-            FILES["mmproj"] = download(ENCODER_REPO, resolve_name(ENCODER_REPO, MMPROJ_SUFFIX, MMPROJ_PREFIX))
-        FILES["vae"] = download(VAE_REPO, VAE_FILE)
-        if USE_UNCENSORED_LORA:
-            FILES["lora"] = download(LORA_REPO, LORA_FILE)
-    except (OSError, http.client.HTTPException) as error:
-        sys.exit(f"Download interrupted: {error}. Run the script again to resume")
+    FILES["denoiser"] = download(DENOISER_REPO, resolve_name(DENOISER_REPO, DENOISER_SUFFIX))
+    FILES["encoder"] = download(ENCODER_REPO, resolve_name(ENCODER_REPO, ENCODER_SUFFIX))
+    if vision:
+        FILES["mmproj"] = download(ENCODER_REPO, resolve_name(ENCODER_REPO, MMPROJ_SUFFIX, MMPROJ_PREFIX))
+    FILES["vae"] = download(VAE_REPO, VAE_FILE)
+    if USE_UNCENSORED_LORA:
+        FILES["lora"] = download(LORA_REPO, LORA_FILE)
 
 def check_size(width, height, factor=1.0):
     limit = int(MAX_PIXELS * factor)
@@ -138,10 +109,9 @@ def build_command(extra, prompt):
 
 def log_result(command, output):
     prompt = " ".join(command[-1].split())
-    line = "\n".join([output.name, prompt])
     try:
         with open(LOG_FILE_NAME, "a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+            handle.write(f"{output.name}\n{prompt}\n")
     except OSError as error:
         print(f"Could not write {LOG_FILE_NAME}: {error}")
 
