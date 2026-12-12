@@ -1,6 +1,6 @@
 from pathlib import Path
 
-WORK_DIR = Path.home() / "qwen_image_edit"
+WORK_DIR = Path.home() / "image_generation"
 SRC_DIR = WORK_DIR / "stable-diffusion.cpp"
 BUILD_DIR = SRC_DIR / "build"
 MODELS_DIR = WORK_DIR / "models"
